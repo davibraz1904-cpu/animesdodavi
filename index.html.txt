@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Animes Finalizados</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        form {
+            max-width: 500px;
+            margin: 0 auto 30px auto;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        form input, form button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        form button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        form button:hover {
+            background-color: #0056b3;
+        }
+        .anime-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .anime-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .anime-card:hover {
+            transform: scale(1.05);
+        }
+        .anime-card img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+        }
+        .anime-info {
+            padding: 10px;
+        }
+        .anime-info h2 {
+            font-size: 18px;
+            margin: 5px 0;
+        }
+        .anime-info p {
+            margin: 3px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Meus Animes Finalizados</h1>
+
+    <form id="animeForm">
+        <input type="text" id="nome" placeholder="Nome do Anime" required>
+        <input type="number" id="episodios" placeholder="Número de episódios" min="1" required>
+        <input type="number" id="nota" placeholder="Nota (0-10)" min="0" max="10" step="0.1" required>
+        <input type="url" id="capa" placeholder="URL da capa do anime" required>
+        <button type="submit">Adicionar Anime</button>
+    </form>
+
+    <div class="anime-list" id="animeList"></div>
+
+    <script>
+        const animeForm = document.getElementById("animeForm");
+        const animeList = document.getElementById("animeList");
+
+        // Puxa os animes salvos no localStorage ou cria um array vazio
+        let animes = JSON.parse(localStorage.getItem("animes")) || [];
+
+        function renderAnimes() {
+            animeList.innerHTML = "";
+            animes.forEach((anime, index) => {
+                const card = document.createElement("div");
+                card.className = "anime-card";
+                card.innerHTML = `
+                    <img src="${anime.capa}" alt="${anime.nome}">
+                    <div class="anime-info">
+                        <h2>${anime.nome}</h2>
+                        <p>Episódios: ${anime.episodios}</p>
+                        <p>Nota: ${anime.nota}/10</p>
+                        <button onclick="removerAnime(${index})" style="margin-top:5px;background:red;color:white;border:none;padding:5px;border-radius:5px;cursor:pointer;">Remover</button>
+                    </div>
+                `;
+                animeList.appendChild(card);
+            });
+        }
+
+        function salvarAnimes() {
+            localStorage.setItem("animes", JSON.stringify(animes));
+        }
+
+        function removerAnime(index) {
+            animes.splice(index, 1);
+            salvarAnimes();
+            renderAnimes();
+        }
+
+        animeForm.addEventListener("submit", function(e) {
+            e.preventDefault();
+            const novoAnime = {
+                nome: document.getElementById("nome").value,
+                episodios: parseInt(document.getElementById("episodios").value),
+                nota: parseFloat(document.getElementById("nota").value),
+                capa: document.getElementById("capa").value
+            };
+            animes.push(novoAnime);
+            salvarAnimes();
+            renderAnimes();
+            animeForm.reset();
+        });
+
+        // Renderiza os animes existentes ao carregar a página
+        renderAnimes();
+    </script>
+</body>
+</html>
